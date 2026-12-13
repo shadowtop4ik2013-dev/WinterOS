@@ -1,172 +1,125 @@
-from pathlib import Path
+// ========================================
+// WINTEROS — FIX LOGIN & REGISTER
+// ========================================
 
-html = r'''<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#17100d">
-<title>WINTEROS</title>
-<style>
-*{box-sizing:border-box}
-:root{--bg:#17100d;--panel:#251a15;--panel2:#2a1e17;--line:#493626;--text:#f8ead6;--muted:#a99478;--gold:#d9b477;--goldText:#e5bd79;--bubble:#38271e;--mine:#765333;--wallpaper:none}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,sans-serif;background-image:var(--wallpaper);background-size:cover;background-position:center;background-attachment:fixed}
-body.light{--bg:#f4eee5;--panel:#fffaf2;--panel2:#eee3d4;--line:#d8c5ad;--text:#2a1d14;--muted:#806d59;--gold:#c18d43;--goldText:#96651f;--bubble:#e9ddcd;--mine:#b9874c}
-button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
-#auth{max-width:430px;margin:65px auto;padding:24px}.logo{text-align:center;font-size:34px;font-weight:900;letter-spacing:5px;color:var(--goldText);margin:35px 0 8px}.subtitle{text-align:center;color:var(--muted);margin-bottom:30px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}h2{color:var(--goldText)}
-.field{width:100%;padding:15px;margin:7px 0;background:var(--bg);border:1px solid #55402e;border-radius:12px;color:var(--text);outline:none}
-.btn{width:100%;padding:15px;border:0;border-radius:12px;background:var(--gold);color:#21160e;font-weight:800;margin-top:10px}.btn.secondary{background:var(--panel2);color:var(--text)}
-.muted{color:var(--muted);font-size:13px}#status{min-height:22px;text-align:center;color:var(--goldText);font-size:13px;margin-top:12px}
-#app{height:100dvh;max-width:1100px;margin:auto;display:flex;flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent)}
-.topbar{height:65px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:var(--panel)}
-.brand{font-weight:900;letter-spacing:2px;color:var(--goldText);font-size:20px}.userline{font-size:12px;color:var(--muted)}
-.layout{display:flex;flex:1;min-height:0}.sidebar{width:350px;flex-shrink:0;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.sidehead{padding:16px}.sidehead h2{margin:0 0 13px}.search{width:100%;padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--text);outline:none}
-.tabs{display:flex;gap:8px;margin-top:12px}.tabs button{flex:1;border:0;border-radius:10px;padding:11px 5px;background:var(--panel2);color:var(--text)}.tabs button.active{background:var(--gold);color:#21160e;font-weight:800}
-#chatList{overflow:auto;flex:1}.chatrow{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);cursor:pointer}.chatrow:active,.chatrow.selected{background:var(--panel2)}
-.avatar{width:46px;height:46px;border-radius:50%;background:#61452d;display:flex;align-items:center;justify-content:center;color:#f5d69e;font-weight:900;flex-shrink:0;font-size:18px}
-.chatmeta{min-width:0;flex:1}.chatname{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.preview{font-size:12px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chatdate{font-size:10px;color:var(--muted)}
-.mainchat{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}.empty{margin:auto;text-align:center;color:var(--muted);padding:25px}
-.chathead{height:65px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 16px;flex-shrink:0}.chathead .avatar{width:40px;height:40px}.chathead .chatname{font-size:15px}
-#messages{flex:1;overflow:auto;padding:18px 14px;display:flex;flex-direction:column;gap:9px}.bubble{max-width:82%;padding:11px 13px;border-radius:16px;background:var(--bubble);align-self:flex-start;overflow-wrap:anywhere;white-space:pre-wrap}.bubble.mine{align-self:flex-end;background:var(--mine);color:#fff3df;border-bottom-right-radius:5px}.bubble:not(.mine){border-bottom-left-radius:5px}.msgtime{text-align:right;font-size:10px;opacity:.65;margin-top:5px}
-.composer{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line);flex-shrink:0}.composer input{flex:1;min-width:0;padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:24px;color:var(--text);outline:none}.send{width:48px;height:48px;border:0;border-radius:50%;background:var(--gold);color:#21160e;font-size:20px;font-weight:900}
-#results{max-height:35vh;overflow:auto}.result{padding:12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}.result button{margin-left:auto;background:var(--gold);border:0;border-radius:9px;padding:9px;color:#21160e;font-weight:700}
-.smallbtn{background:transparent;color:var(--goldText);border:1px solid var(--line);border-radius:9px;padding:8px 10px}
-#settingsShade{position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px}
-.settings{width:min(480px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 20px 70px #0008}
-.settingsHead{display:flex;justify-content:space-between;align-items:center}.settingsHead h2{margin:0}
-.settingGroup{padding:15px 0;border-bottom:1px solid var(--line)}.settingLabel{font-weight:800;margin-bottom:10px;color:var(--goldText)}
-.choiceRow{display:flex;gap:8px;flex-wrap:wrap}.choice{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel2);color:var(--text)}.choice.active{background:var(--gold);color:#21160e;border-color:var(--gold);font-weight:800}
-.wallGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wall{height:62px;border:2px solid var(--line);border-radius:10px}.wall.active{border-color:var(--gold);outline:2px solid var(--gold)}
-.settingsNote{font-size:12px;color:var(--muted);line-height:1.45;margin-top:9px}
-@media(max-width:650px){.sidebar{width:100%;border:0}.mainchat{display:none}#app.chat-open .sidebar{display:none}#app.chat-open .mainchat{display:flex}.topbar{height:58px}.sidehead{padding:13px}}
-</style>
-</head>
-<body>
-<section id="auth">
- <div class="logo">❄ WINTEROS</div><div class="subtitle">Your cozy winter space</div>
- <div class="panel"><h2 id="authTitle">Добро пожаловать</h2>
-  <input id="username" class="field" placeholder="Username для регистрации">
-  <input id="email" class="field" type="email" placeholder="Email">
-  <input id="password" class="field" type="password" placeholder="Пароль">
-  <button class="btn" id="login">Войти</button><button class="btn secondary" id="register">Создать аккаунт</button><div id="status"></div>
- </div>
-</section>
-<section id="app" class="hidden">
- <header class="topbar"><div class="brand">❄ WINTEROS</div><div style="display:flex;align-items:center;gap:8px">
-  <button id="settingsBtn" class="smallbtn" aria-label="Настройки">⚙ Настройки</button>
-  <div style="text-align:right"><div id="myName" class="userline"></div><button id="logout" class="smallbtn">Выйти</button></div>
- </div></header>
- <div class="layout"><aside class="sidebar"><div class="sidehead"><h2 id="messagesHeading">Сообщения</h2>
-  <input id="search" class="search" placeholder="Найти пользователя по username">
-  <div class="tabs"><button id="allTab" class="active">Чаты</button><button id="newTab">Найти людей</button></div>
- </div><div id="results" class="hidden"></div><div id="chatList"></div></aside>
- <section class="mainchat"><div id="chatEmpty" class="empty"><div style="font-size:48px">❄️</div><h2>WINTERCHAT</h2><p>Выбери чат или найди нового собеседника.</p></div>
-  <div id="chatWindow" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
-   <div class="chathead"><button id="back" class="smallbtn" style="display:none">←</button><div id="chatAvatar" class="avatar">?</div><div><div id="chatTitle" class="chatname"></div><div class="muted">WINTERCHAT</div></div></div>
-   <div id="messages"></div><form id="composer" class="composer"><input id="messageInput" placeholder="Сообщение..." autocomplete="off"><button class="send" type="submit">➤</button></form>
-  </div>
- </section></div>
-</section>
+async function checkSupabase() {
+  try {
+    const response = await fetch(
+      URL + "/auth/v1/health",
+      {
+        method: "GET",
+        headers: {
+          apikey: KEY,
+          Authorization: "Bearer " + KEY
+        }
+      }
+    );
 
-<div id="settingsShade" class="hidden">
- <section class="settings" role="dialog" aria-modal="true" aria-label="Настройки">
-  <div class="settingsHead"><h2 id="settingsTitle">Настройки</h2><button id="closeSettings" class="smallbtn">✕</button></div>
-  <div class="settingGroup"><div class="settingLabel" id="themeLabel">Тема</div><div class="choiceRow">
-   <button class="choice" data-theme="dark" id="themeDark">Тёмная</button><button class="choice" data-theme="light" id="themeLight">Светлая</button><button class="choice" data-theme="system" id="themeSystem">Системная</button>
-  </div></div>
-  <div class="settingGroup"><div class="settingLabel" id="languageLabel">Язык</div><div class="choiceRow">
-   <button class="choice" data-lang="ru">Русский</button><button class="choice" data-lang="en">English</button>
-  </div></div>
-  <div class="settingGroup"><div class="settingLabel" id="wallLabel">Обои приложения</div>
-   <div class="wallGrid">
-    <button class="wall" data-wall="none" title="Без обоев" style="background:linear-gradient(135deg,#17100d,#38271e)"></button>
-    <button class="wall" data-wall="snow" title="Снег" style="background:linear-gradient(135deg,#172532,#526879)"></button>
-    <button class="wall" data-wall="forest" title="Зимний лес" style="background:linear-gradient(135deg,#10231d,#536c50)"></button>
-    <button class="wall" data-wall="gold" title="Золото" style="background:linear-gradient(135deg,#2b1a10,#9b6d35)"></button>
-    <button class="wall" data-wall="berry" title="Клюква" style="background:linear-gradient(135deg,#260e18,#71334a)"></button>
-    <button class="wall" data-wall="ice" title="Лёд" style="background:linear-gradient(135deg,#263c4b,#8daebc)"></button>
-   </div>
-   <input id="wallFile" type="file" accept="image/*" class="field" style="margin-top:12px">
-   <div class="settingsNote" id="wallNote">Своя фотография хранится только в этом браузере на этом устройстве.</div>
-  </div>
-  <div class="settingGroup"><div class="settingLabel" id="contactsLabel">Контакты iPhone</div>
-   <button id="contactsBtn" class="btn secondary">Открыть доступ к контактам</button>
-   <div class="settingsNote" id="contactsNote">В браузерной версии iPhone системный доступ к адресной книге обычно недоступен. Для настоящего разрешения потребуется нативная сборка IPA с модулем Contacts. Если браузер поддерживает выбор контактов, появится системное окно.</div>
-   <div id="contactsStatus" class="settingsNote"></div>
-  </div>
-  <button id="closeSettings2" class="btn">Готово</button>
- </section>
-</div>
+    if (!response.ok) {
+      throw new Error("Supabase HTTP " + response.status);
+    }
 
-<script type="module">
-import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-const URL="https://ijhrjaohahssivpginfr.supabase.co";
-const KEY="sb_publishable_LKSTHUwWNq6OiphDyD7AEw_ZERD7P0J";
-const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"winteros-auth"}});
-const $=id=>document.getElementById(id);
-let user=null,activeChat=null,chats=[],searchTimer=null,refreshTimer=null,loadingMessages=false;
-const defaults={theme:"dark",lang:"ru",wall:"none"};
-let prefs={...defaults,...JSON.parse(localStorage.getItem("winteros-settings")||"{}")};
-let customWallpaper=localStorage.getItem("winteros-custom-wallpaper")||"";
-const translations={
- ru:{settings:"Настройки",theme:"Тема",dark:"Тёмная",light:"Светлая",system:"Системная",language:"Язык",wall:"Обои приложения",wallNote:"Своя фотография хранится только в этом браузере на этом устройстве.",contacts:"Контакты iPhone",contactsBtn:"Открыть доступ к контактам",contactsNote:"В браузерной версии iPhone системный доступ к адресной книге обычно недоступен. Для настоящего разрешения потребуется нативная сборка IPA с модулем Contacts. Если браузер поддерживает выбор контактов, появится системное окно.",done:"Готово",messages:"Сообщения",chats:"Чаты",find:"Найти людей",search:"Найти пользователя по username",message:"Сообщение...",empty:"Пока нет переписок.",noMessages:"Начни переписку! ❄️",contactsUnsupported:"Этот браузер не поддерживает выбор контактов. Для IPA добавим нативный модуль iOS Contacts.",contactsPicked:"Контакты выбраны: ",noContacts:"Контакты не выбраны."},
- en:{settings:"Settings",theme:"Theme",dark:"Dark",light:"Light",system:"System",language:"Language",wall:"App wallpaper",wallNote:"Your photo is stored only in this browser on this device.",contacts:"iPhone contacts",contactsBtn:"Request contacts access",contactsNote:"The iPhone browser usually does not expose the system address book. A native IPA build with the iOS Contacts module is required for real permission. If this browser supports contact selection, a system picker will open.",done:"Done",messages:"Messages",chats:"Chats",find:"Find people",search:"Find user by username",message:"Message...",empty:"No conversations yet.",noMessages:"Start a conversation! ❄️",contactsUnsupported:"This browser does not support contact selection. We can add the native iOS Contacts module to the IPA.",contactsPicked:"Contacts selected: ",noContacts:"No contacts selected."}
-};
-function tr(k){return translations[prefs.lang]?.[k]||translations.ru[k]||k}
-function savePrefs(){localStorage.setItem("winteros-settings",JSON.stringify(prefs))}
-function applySettings(){
- const theme=prefs.theme==="system"?(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"):prefs.theme;
- document.body.classList.toggle("light",theme==="light");
- const walls={none:"none",snow:"linear-gradient(135deg,#172532,#526879)",forest:"linear-gradient(135deg,#10231d,#536c50)",gold:"linear-gradient(135deg,#2b1a10,#9b6d35)",berry:"linear-gradient(135deg,#260e18,#71334a)",ice:"linear-gradient(135deg,#263c4b,#8daebc)"};
- document.body.style.backgroundImage=customWallpaper?`linear-gradient(#0004,#0004),url("${customWallpaper}")`:prefs.wall==="none"?"none":walls[prefs.wall];
- document.querySelector('meta[name="theme-color"]').content=theme==="light"?"#f4eee5":"#17100d";
- $("settingsTitle").textContent=tr("settings");$("themeLabel").textContent=tr("theme");$("themeDark").textContent=tr("dark");$("themeLight").textContent=tr("light");$("themeSystem").textContent=tr("system");$("languageLabel").textContent=tr("language");$("wallLabel").textContent=tr("wall");$("wallNote").textContent=tr("wallNote");$("contactsLabel").textContent=tr("contacts");$("contactsBtn").textContent=tr("contactsBtn");$("contactsNote").textContent=tr("contactsNote");$("closeSettings2").textContent=tr("done");
- $("messagesHeading").textContent=tr("messages");$("allTab").textContent=tr("chats");$("newTab").textContent=tr("find");$("search").placeholder=tr("search");$("messageInput").placeholder=tr("message");
- document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===prefs.theme));
- document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("active",b.dataset.lang===prefs.lang));
- document.querySelectorAll("[data-wall]").forEach(b=>b.classList.toggle("active",b.dataset.wall===prefs.wall&&!customWallpaper));
+    return true;
+  } catch (error) {
+    throw new Error(
+      "Нет соединения с Supabase: " + error.message
+    );
+  }
 }
-function authStatus(t){$("status").textContent=t}
-function safeText(v){return String(v??"")}
-function initials(name){return safeText(name).trim().slice(0,1).toUpperCase()||"❄"}
-function dateText(value){if(!value)return "";return new Date(value).toLocaleTimeString(prefs.lang==="ru"?"ru-RU":"en-US",{hour:"2-digit",minute:"2-digit"})}
-function escapeHTML(s){return safeText(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function startApp(){applySettings();const {data,error}=await db.auth.getSession();if(error){authStatus(error.message);return}if(!data.session){showAuth();return}user=data.session.user;await showMessenger()}
-function showAuth(){$("app").classList.add("hidden");$("auth").classList.remove("hidden")}
-async function showMessenger(){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("myName").textContent=user.user_metadata?.username||user.email||"Аккаунт";await loadChats();if(refreshTimer)clearInterval(refreshTimer);refreshTimer=setInterval(async()=>{if(!document.hidden&&user){await loadChats(true);if(activeChat)await loadMessages(true)}},4000)}
-$("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){authStatus("Введи email и пароль.");return}authStatus("Входим...");const {data,error}=await db.auth.signInWithPassword({email,password});if(error){authStatus(error.message);return}user=data.user;authStatus("");await showMessenger()};
-$("register").onclick=async()=>{const username=$("username").value.trim().replace(/^@/,"").toLowerCase(),email=$("email").value.trim(),password=$("password").value;if(!username||!email||password.length<6){authStatus("Заполни поля. Пароль — минимум 6 символов.");return}if(!/^[a-z0-9_]{3,24}$/.test(username)){authStatus("Username: 3–24 символа, латиница, цифры и _.");return}authStatus("Создаём аккаунт...");const {data,error}=await db.auth.signUp({email,password,options:{data:{username,display_name:username}}});if(error){authStatus(error.message);return}if(data.session){user=data.user;await showMessenger()}else authStatus("Аккаунт создан. Подтверди email, если Supabase запросил подтверждение, затем войди.")};
-$("logout").onclick=async()=>{if(refreshTimer)clearInterval(refreshTimer);await db.auth.signOut();user=null;activeChat=null;showAuth()};
-db.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){user=null;showAuth()}if(event==="TOKEN_REFRESHED"&&session)user=session.user});
-$("allTab").onclick=()=>{$("allTab").classList.add("active");$("newTab").classList.remove("active");$("results").classList.add("hidden");$("chatList").classList.remove("hidden");$("search").value="";loadChats()};
-$("newTab").onclick=()=>{$("newTab").classList.add("active");$("allTab").classList.remove("active");$("results").classList.remove("hidden");$("chatList").classList.add("hidden");$("search").focus()};
-$("search").addEventListener("input",()=>{clearTimeout(searchTimer);const q=$("search").value.trim().replace(/^@/,"");if(!q){$("results").innerHTML="";return}searchTimer=setTimeout(()=>searchUsers(q),350)});
-async function searchUsers(q){$("results").innerHTML='<div class="empty">Ищем...</div>';const {data,error}=await db.from("profiles").select("id,username,display_name").ilike("username","%"+q+"%").neq("id",user.id).limit(20);if(error){$("results").innerHTML='<div class="empty">Ошибка поиска: '+escapeHTML(error.message)+'</div>';return}$("results").innerHTML="";if(!data?.length){$("results").innerHTML='<div class="empty">Пользователи не найдены.</div>';return}data.forEach(profile=>{const row=document.createElement("div");row.className="result";const av=document.createElement("div");av.className="avatar";av.textContent=initials(profile.username);const info=document.createElement("div");info.style.flex="1";const name=document.createElement("strong");name.textContent=profile.display_name||profile.username;const handle=document.createElement("div");handle.className="muted";handle.textContent="@"+profile.username;info.append(name,handle);const btn=document.createElement("button");btn.textContent="Написать";btn.onclick=()=>openDirect(profile);row.append(av,info,btn);$("results").append(row)})}
-async function openDirect(profile){$("results").innerHTML='<div class="empty">Открываем чат...</div>';const {data,error}=await db.rpc("create_direct_conversation",{target_user:profile.id});if(error){$("results").innerHTML='<div class="empty">Не удалось создать чат: '+escapeHTML(error.message)+'</div>';return}const conversationId=typeof data==="string"?data:data?.id;if(!conversationId){$("results").innerHTML='<div class="empty">Supabase не вернул ID переписки.</div>';return}$("allTab").click();await loadChats();const found=chats.find(c=>c.id===conversationId);openChat(found||{id:conversationId,other:profile,last:null})}
-async function loadChats(silent=false){if(!user)return;const {data:members,error}=await db.from("conversation_members").select("conversation_id").eq("user_id",user.id);if(error){if(!silent)$("chatList").innerHTML='<div class="empty">Ошибка загрузки чатов:<br>'+escapeHTML(error.message)+'</div>';return}const ids=[...new Set((members||[]).map(x=>x.conversation_id))],next=[];for(const id of ids){const {data:people}=await db.from("conversation_members").select("user_id").eq("conversation_id",id);const otherId=(people||[]).map(x=>x.user_id).find(x=>x!==user.id);if(!otherId)continue;const {data:profile}=await db.from("profiles").select("id,username,display_name").eq("id",otherId).maybeSingle();const {data:latest}=await db.from("messages").select("content,created_at,sender_id").eq("conversation_id",id).order("created_at",{ascending:false}).limit(1);next.push({id,other:profile||{id:otherId,username:"Пользователь"},last:latest?.[0]||null})}next.sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));chats=next;renderChats()}
-function renderChats(){const list=$("chatList");list.innerHTML="";if(!chats.length){list.innerHTML='<div class="empty">'+tr("empty")+'<br>Найди пользователя и нажми «Написать».</div>';return}chats.forEach(chat=>{const row=document.createElement("div");row.className="chatrow"+(activeChat?.id===chat.id?" selected":"");const av=document.createElement("div");av.className="avatar";av.textContent=initials(chat.other?.username);const meta=document.createElement("div");meta.className="chatmeta";const name=document.createElement("div");name.className="chatname";name.textContent=chat.other?.display_name||chat.other?.username||"Пользователь";const preview=document.createElement("div");preview.className="preview";preview.textContent=chat.last?(chat.last.sender_id===user.id?"Вы: ":"")+chat.last.content:"Нет сообщений";const time=document.createElement("div");time.className="chatdate";time.textContent=dateText(chat.last?.created_at);meta.append(name,preview);row.append(av,meta,time);row.onclick=()=>openChat(chat);list.append(row)})}
-async function openChat(chat){activeChat=chat;$("app").classList.add("chat-open");$("chatEmpty").classList.add("hidden");$("chatWindow").classList.remove("hidden");$("chatAvatar").textContent=initials(chat.other?.username);$("chatTitle").textContent=chat.other?.display_name||chat.other?.username||"Пользователь";$("back").style.display=innerWidth<=650?"block":"none";renderChats();$("messages").dataset.signature="";await loadMessages()}
-$("back").onclick=()=>{activeChat=null;$("app").classList.remove("chat-open");$("chatWindow").classList.add("hidden");$("chatEmpty").classList.remove("hidden");renderChats()};
-async function loadMessages(silent=false){if(!activeChat||loadingMessages)return;loadingMessages=true;const box=$("messages"),wasAtBottom=box.scrollHeight-box.scrollTop-box.clientHeight<100;const {data,error}=await db.from("messages").select("id,conversation_id,sender_id,content,created_at").eq("conversation_id",activeChat.id).order("created_at",{ascending:false}).limit(100);loadingMessages=false;if(error){if(!silent)box.innerHTML='<div class="empty">Не удалось загрузить сообщения:<br>'+escapeHTML(error.message)+'</div>';return}const messages=(data||[]).reverse(),signature=messages.map(m=>m.id).join(",");if(box.dataset.signature===signature)return;box.dataset.signature=signature;box.innerHTML="";if(!messages.length){box.innerHTML='<div class="empty">'+tr("noMessages")+'</div>';return}messages.forEach(msg=>{const bubble=document.createElement("div");bubble.className="bubble"+(msg.sender_id===user.id?" mine":"");const body=document.createElement("div");body.textContent=msg.content;const time=document.createElement("div");time.className="msgtime";time.textContent=dateText(msg.created_at);bubble.append(body,time);box.append(bubble)});if(wasAtBottom||!silent)box.scrollTop=box.scrollHeight}
-$("composer").onsubmit=async e=>{e.preventDefault();if(!activeChat)return;const input=$("messageInput"),content=input.value.trim();if(!content)return;input.disabled=true;const {error}=await db.from("messages").insert({conversation_id:activeChat.id,sender_id:user.id,content});input.disabled=false;if(error){alert("Не удалось отправить сообщение: "+error.message);return}input.value="";await loadMessages();await loadChats(true);input.focus()};
-window.addEventListener("resize",()=>{if(activeChat)$("back").style.display=innerWidth<=650?"block":"none"});
 
-$("settingsBtn").onclick=()=>{$("settingsShade").classList.remove("hidden");applySettings()};
-function closeSettings(){$("settingsShade").classList.add("hidden")}
-$("closeSettings").onclick=closeSettings;$("closeSettings2").onclick=closeSettings;
-$("settingsShade").addEventListener("click",e=>{if(e.target===$("settingsShade"))closeSettings()});
-document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{prefs.theme=b.dataset.theme;savePrefs();applySettings()});
-document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{prefs.lang=b.dataset.lang;savePrefs();applySettings()});
-document.querySelectorAll("[data-wall]").forEach(b=>b.onclick=()=>{prefs.wall=b.dataset.wall;customWallpaper="";localStorage.removeItem("winteros-custom-wallpaper");savePrefs();applySettings()});
-$("wallFile").onchange=e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>2*1024*1024){alert("Выбери изображение до 2 МБ.");e.target.value="";return}const reader=new FileReader();reader.onload=()=>{customWallpaper=String(reader.result);try{localStorage.setItem("winteros-custom-wallpaper",customWallpaper);applySettings()}catch(err){alert("Не удалось сохранить фото: память браузера заполнена.");customWallpaper=""}};reader.readAsDataURL(file)};
-$("contactsBtn").onclick=async()=>{const status=$("contactsStatus");status.textContent="";if(!("contacts" in navigator)||!("ContactsManager" in window)){status.textContent=tr("contactsUnsupported");return}try{const props=["name","email","tel"];const selected=await navigator.contacts.select(props,{multiple:true});status.textContent=selected.length?tr("contactsPicked")+selected.length:tr("noContacts")}catch(err){status.textContent=err.name==="AbortError"?tr("noContacts"):"Не удалось открыть контакты: "+err.message}};
-if(prefs.theme==="system")matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",applySettings);
-startApp();
-</script>
-</body>
-</html>'''
-path = Path("/mnt/data/index.html")
-path.write_text(html, encoding="utf-8")
-print(f"Готово: {path.name}, {path.stat().st_size} байт")
+$("login").onclick = async () => {
+  const button = $("login");
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || !password) {
+    authStatus("Введи email и пароль.");
+    return;
+  }
+
+  button.disabled = true;
+  authStatus("Проверяем соединение...");
+
+  try {
+    await checkSupabase();
+
+    authStatus("Входим...");
+
+    const { data, error } =
+      await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) throw error;
+
+    user = data.user;
+    authStatus("");
+
+    await showMessenger();
+
+  } catch (error) {
+    console.error("WINTEROS LOGIN:", error);
+    authStatus("Ошибка входа: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+$("register").onclick = async () => {
+  const button = $("register");
+
+  const username = $("username").value
+    .trim()
+    .replace(/^@/, "")
+    .toLowerCase();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!username || !email || password.length < 6) {
+    authStatus("Заполни поля. Пароль — минимум 6 символов.");
+    return;
+  }
+
+  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
+    authStatus("Username: 3–24 символа, латиница, цифры и _.");
+    return;
+  }
+
+  button.disabled = true;
+  authStatus("Создаём аккаунт...");
+
+  try {
+    await checkSupabase();
+
+    const { data, error } = await db.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          username,
+          display_name: username
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      user = data.user;
+      authStatus("");
+      await showMessenger();
+    } else {
+      authStatus(
+        "Аккаунт создан. Теперь попробуй войти."
+      );
+    }
+
+  } catch (error) {
+    console.error("WINTEROS REGISTER:", error);
+    authStatus("Ошибка регистрации: " + error.message);
+  } finally {
+    button.disabled = false;
+  }
+};
