@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#17100d">
+<title>WINTEROS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17100d;color:#f8e9d0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;min-height:100vh}
+main{max-width:480px;margin:auto;padding:28px 20px}
+.logo{text-align:center;font-size:36px;font-weight:900;letter-spacing:5px;margin:55px 0 8px;color:#e8c47e}
+.sub{text-align:center;color:#a99478;margin-bottom:38px}
+.card{background:#251a15;border:1px solid #55402c;border-radius:22px;padding:23px}
+h2{margin-top:0;color:#e8c47e}
+input{width:100%;padding:16px;margin:8px 0;background:#17100d;border:1px solid #59432e;border-radius:12px;color:white;font-size:16px;outline:none}
+button{width:100%;padding:16px;margin-top:12px;background:#d6ad68;border:0;border-radius:12px;color:#24170d;font-size:16px;font-weight:800}
+button.secondary{background:#38271c;color:#f8e9d0}
+#status{text-align:center;color:#d9bd8c;font-size:13px;margin-top:15px;min-height:20px}
+.hidden{display:none}
+.nav{display:flex;gap:8px;margin:20px 0}
+.nav button{margin:0;padding:12px 5px}
+.panel{background:#251a15;border:1px solid #55402c;border-radius:18px;padding:20px;margin-top:15px}
+.snow{position:fixed;top:-20px;pointer-events:none;color:#fff;animation:fall linear infinite;opacity:.5}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">❄ WINTEROS</div>
+<div class="sub">Your cozy winter space</div>
+
+<section id="auth" class="card">
+<h2 id="authTitle">Добро пожаловать</h2>
+<input id="username" placeholder="Имя пользователя">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Пароль">
+<button id="login">Войти</button>
+<button id="register" class="secondary">Создать аккаунт</button>
+<div id="status"></div>
+</section>
+
+<section id="app" class="hidden">
+<div class="panel">
+<h2 id="welcome">Привет!</h2>
+<p>Добро пожаловать в твой зимний мир ✨</p>
+</div>
+<div class="nav">
+<button data-page="home">Главная</button>
+<button data-page="notes">Заметки</button>
+<button data-page="chats">Чаты</button>
+</div>
+<div id="content" class="panel"></div>
+<button id="logout" class="secondary">Выйти</button>
+</section>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://ijhrjaohahssivpginfr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LKSTHUwWNq6OiphDyD7AEw_ZERD7P0J";
+
+const db = createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const $ = id => document.getElementById(id);
+let currentPage = "home";
+
+function status(message){$("status").textContent=message;}
+
+async function showApp(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("welcome").textContent="Привет, "+(user.user_metadata?.username || user.email)+"! ❄️";
+ render();
+}
+
+function render(){
+ const content=$("content");
+ if(currentPage==="home"){
+ content.innerHTML="<h2>Главная ❄️</h2><p>Твой уютный зимний уголок.</p>";
+ }
+ if(currentPage==="notes"){
+ content.innerHTML='<h2>Мои заметки 📝</h2><textarea id="note" placeholder="Напиши что-нибудь..." style="width:100%;height:130px;background:#17100d;color:white;padding:12px;border-radius:12px"></textarea><button id="saveNote">Сохранить</button><div id="savedNotes"></div>';
+ loadNotes();
+ $("saveNote").onclick=saveNote;
+ }
+ if(currentPage==="chats"){
+ content.innerHTML="<h2>WINTERCHAT 💬</h2><p>Скоро здесь появятся твои переписки.</p>";
+ }
+}
+
+async function loadNotes(){
+ const {data:{user}}=await db.auth.getUser();
+ const {data,error}=await db.from("notes").select("*").eq("user_id",user.id).order("created_at",{ascending:false});
+ if(error){$("savedNotes").textContent="Не удалось загрузить заметки.";return;}
+ $("savedNotes").innerHTML="";
+ (data||[]).forEach(n=>{
+ const p=document.createElement("p");
+ p.textContent=n.content;
+ p.className="panel";
+ $("savedNotes").appendChild(p);
+ });
+}
+
+async function saveNote(){
+ const {data:{user}}=await db.auth.getUser();
+ const value=$("note").value.trim();
+ if(!value)return;
+ const {error}=await db.from("notes").insert({user_id:user.id,content:value});
+ if(error){alert(error.message);return;}
+ $("note").value="";
+ loadNotes();
+}
+
+$("login").onclick=async()=>{
+ status("Входим...");
+ const {error}=await db.auth.signInWithPassword({
+ email:$("email").value.trim(),
+ password:$("password").value
+ });
+ if(error){status(error.message);return;}
+ status("");
+ await showApp();
+};
+
+$("register").onclick=async()=>{
+ status("Создаём аккаунт...");
+ const username=$("username").value.trim();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!username||!email||password.length<6){
+ status("Заполни все поля. Пароль — минимум 6 символов.");
+ return;
+ }
+ const {error}=await db.auth.signUp({
+ email,password,
+ options:{data:{username,display_name:username}}
+ });
+ if(error){status(error.message);return;}
+ status("Аккаунт создан! Теперь попробуй войти.");
+};
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.onclick=()=>{
+ currentPage=button.dataset.page;
+ render();
+ };
+});
+
+$("logout").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)showApp();
+});
+
+for(let i=0;i<24;i++){
+ const s=document.createElement("div");
+ s.className="snow";
+ s.textContent="❄";
+ s.style.left=Math.random()*100+"%";
+ s.style.animationDuration=(5+Math.random()*9)+"s";
+ s.style.animationDelay=(-Math.random()*10)+"s";
+ document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
