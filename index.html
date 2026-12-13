@@ -1,125 +1,153 @@
-// ========================================
-// WINTEROS — FIX LOGIN & REGISTER
-// ========================================
-
-async function checkSupabase() {
-  try {
-    const response = await fetch(
-      URL + "/auth/v1/health",
-      {
-        method: "GET",
-        headers: {
-          apikey: KEY,
-          Authorization: "Bearer " + KEY
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Supabase HTTP " + response.status);
-    }
-
-    return true;
-  } catch (error) {
-    throw new Error(
-      "Нет соединения с Supabase: " + error.message
-    );
-  }
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17100d">
+<title>WINTEROS</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#17100d;--panel:#251a15;--panel2:#2a1e17;
+--line:#493626;--text:#f8ead6;--muted:#a99478;
+--gold:#d9b477;--bubble:#38271e;--mine:#765333
 }
-
-$("login").onclick = async () => {
-  const button = $("login");
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    authStatus("Введи email и пароль.");
-    return;
-  }
-
-  button.disabled = true;
-  authStatus("Проверяем соединение...");
-
-  try {
-    await checkSupabase();
-
-    authStatus("Входим...");
-
-    const { data, error } =
-      await db.auth.signInWithPassword({
-        email,
-        password
-      });
-
-    if (error) throw error;
-
-    user = data.user;
-    authStatus("");
-
-    await showMessenger();
-
-  } catch (error) {
-    console.error("WINTEROS LOGIN:", error);
-    authStatus("Ошибка входа: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
-};
-
-$("register").onclick = async () => {
-  const button = $("register");
-
-  const username = $("username").value
-    .trim()
-    .replace(/^@/, "")
-    .toLowerCase();
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!username || !email || password.length < 6) {
-    authStatus("Заполни поля. Пароль — минимум 6 символов.");
-    return;
-  }
-
-  if (!/^[a-z0-9_]{3,24}$/.test(username)) {
-    authStatus("Username: 3–24 символа, латиница, цифры и _.");
-    return;
-  }
-
-  button.disabled = true;
-  authStatus("Создаём аккаунт...");
-
-  try {
-    await checkSupabase();
-
-    const { data, error } = await db.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          username,
-          display_name: username
-        }
-      }
-    });
-
-    if (error) throw error;
-
-    if (data.session) {
-      user = data.user;
-      authStatus("");
-      await showMessenger();
-    } else {
-      authStatus(
-        "Аккаунт создан. Теперь попробуй войти."
-      );
-    }
-
-  } catch (error) {
-    console.error("WINTEROS REGISTER:", error);
-    authStatus("Ошибка регистрации: " + error.message);
-  } finally {
-    button.disabled = false;
-  }
-};
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,sans-serif;
+background-size:cover;background-position:center;
+background-attachment:fixed
+}
+body.light{
+--bg:#f4eee5;--panel:#fffaf2;--panel2:#eee3d4;
+--line:#d8c5ad;--text:#2a1d14;--muted:#806d59;
+--gold:#c18d43;--bubble:#e9ddcd;--mine:#b9874c
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#auth{max-width:430px;margin:65px auto;padding:24px}
+.logo{text-align:center;font-size:34px;font-weight:900;
+letter-spacing:5px;color:var(--gold);margin:35px 0 8px}
+.subtitle{text-align:center;color:var(--muted);margin-bottom:30px}
+.panel{background:var(--panel);border:1px solid var(--line);
+border-radius:20px;padding:20px}
+h2{color:var(--gold)}
+.field,.search{
+width:100%;padding:14px;margin:7px 0;background:var(--bg);
+border:1px solid var(--line);border-radius:12px;
+color:var(--text);outline:none
+}
+.btn{
+width:100%;padding:14px;border:0;border-radius:12px;
+background:var(--gold);color:#21160e;font-weight:800;margin-top:10px
+}
+.btn.secondary{background:var(--panel2);color:var(--text)}
+.muted{color:var(--muted);font-size:13px}
+#status{min-height:22px;text-align:center;color:var(--gold);
+font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+#app{
+height:100dvh;max-width:1100px;margin:auto;display:flex;
+flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent)
+}
+.topbar{
+height:65px;display:flex;align-items:center;
+justify-content:space-between;padding:0 16px;
+border-bottom:1px solid var(--line);background:var(--panel);
+flex-shrink:0
+}
+.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:20px}
+.userline{font-size:12px;color:var(--muted)}
+.layout{display:flex;flex:1;min-height:0}
+.sidebar{
+width:350px;flex-shrink:0;border-right:1px solid var(--line);
+display:flex;flex-direction:column;min-height:0
+}
+.sidehead{padding:16px}
+.sidehead h2{margin:0 0 12px}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{
+flex:1;border:0;border-radius:10px;padding:10px;
+background:var(--panel2);color:var(--text)
+}
+.tabs button.active{background:var(--gold);color:#21160e;font-weight:800}
+#chatList{overflow:auto;flex:1}
+.chatrow,.result{
+display:flex;align-items:center;gap:12px;padding:13px 15px;
+border-bottom:1px solid var(--line);cursor:pointer
+}
+.chatrow.selected,.chatrow:active{background:var(--panel2)}
+.avatar{
+width:44px;height:44px;border-radius:50%;background:#61452d;
+display:flex;align-items:center;justify-content:center;
+color:#f5d69e;font-weight:900;flex-shrink:0
+}
+.chatmeta{min-width:0;flex:1}
+.chatname{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.preview{font-size:12px;color:var(--muted);margin-top:5px;
+white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatdate{font-size:10px;color:var(--muted)}
+.mainchat{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.empty{margin:auto;text-align:center;color:var(--muted);padding:25px}
+.chathead{
+height:65px;border-bottom:1px solid var(--line);
+display:flex;align-items:center;gap:12px;padding:10px 16px;flex-shrink:0
+}
+#messages{
+flex:1;overflow:auto;padding:18px 14px;
+display:flex;flex-direction:column;gap:9px
+}
+.bubble{
+max-width:82%;padding:11px 13px;border-radius:16px;
+background:var(--bubble);align-self:flex-start;
+overflow-wrap:anywhere;white-space:pre-wrap
+}
+.bubble.mine{align-self:flex-end;background:var(--mine);color:#fff3df}
+.msgtime{text-align:right;font-size:10px;opacity:.65;margin-top:5px}
+.composer{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line)}
+.composer input{
+flex:1;min-width:0;padding:13px;background:var(--panel2);
+border:1px solid var(--line);border-radius:24px;color:var(--text);outline:none
+}
+.send{
+width:48px;height:48px;border:0;border-radius:50%;
+background:var(--gold);color:#21160e;font-weight:900
+}
+#results{max-height:35vh;overflow:auto}
+.result button,.smallbtn{
+background:transparent;color:var(--gold);
+border:1px solid var(--line);border-radius:9px;padding:8px 10px
+}
+.result button{background:var(--gold);color:#21160e}
+#settingsShade{
+position:fixed;inset:0;background:#0009;z-index:20;
+display:flex;align-items:center;justify-content:center;padding:16px
+}
+.settings{
+width:min(480px,100%);max-height:90dvh;overflow:auto;
+background:var(--panel);border:1px solid var(--line);
+border-radius:20px;padding:20px
+}
+.settingsHead{display:flex;justify-content:space-between;align-items:center}
+.settingGroup{padding:14px 0;border-bottom:1px solid var(--line)}
+.settingLabel{font-weight:800;margin-bottom:10px;color:var(--gold)}
+.choiceRow{display:flex;gap:8px;flex-wrap:wrap}
+.choice{
+border:1px solid var(--line);border-radius:10px;padding:10px;
+background:var(--panel2);color:var(--text)
+}
+.choice.active{background:var(--gold);color:#21160e}
+.wallGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wall{height:58px;border:2px solid var(--line);border-radius:10px}
+.wall.active{border-color:var(--gold);outline:2px solid var(--gold)}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
+@media(max-width:650px){
+.sidebar{width:100%;border:0}
+.mainchat{display:none}
+#app.chat-open .sidebar{display:none}
+#app.chat-open .mainchat{display:flex}
+.topbar{height:58px}
+}
+</style>
+</head>
+<body>
