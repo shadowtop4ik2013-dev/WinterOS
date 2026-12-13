@@ -1,153 +1,1252 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#17100d">
 <title>WINTEROS</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
 :root{
---bg:#17100d;--panel:#251a15;--panel2:#2a1e17;
---line:#493626;--text:#f8ead6;--muted:#a99478;
---gold:#d9b477;--bubble:#38271e;--mine:#765333
+ --bg:#17100d;
+ --panel:#251a15;
+ --panel2:#302219;
+ --line:#493626;
+ --text:#f8ead6;
+ --muted:#a99478;
+ --gold:#d9b477;
+ --bubble:#38271e;
+ --mine:#765333;
 }
 body{
-margin:0;background:var(--bg);color:var(--text);
-font-family:-apple-system,BlinkMacSystemFont,sans-serif;
-background-size:cover;background-position:center;
-background-attachment:fixed
+ margin:0;
+ min-height:100vh;
+ background:var(--bg);
+ color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 body.light{
---bg:#f4eee5;--panel:#fffaf2;--panel2:#eee3d4;
---line:#d8c5ad;--text:#2a1d14;--muted:#806d59;
---gold:#c18d43;--bubble:#e9ddcd;--mine:#b9874c
+ --bg:#f4eee5;
+ --panel:#fffaf2;
+ --panel2:#eee3d4;
+ --line:#d8c5ad;
+ --text:#2a1d14;
+ --muted:#806d59;
+ --gold:#c18d43;
+ --bubble:#e9ddcd;
+ --mine:#b9874c;
 }
 button,input{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-#auth{max-width:430px;margin:65px auto;padding:24px}
-.logo{text-align:center;font-size:34px;font-weight:900;
-letter-spacing:5px;color:var(--gold);margin:35px 0 8px}
-.subtitle{text-align:center;color:var(--muted);margin-bottom:30px}
-.panel{background:var(--panel);border:1px solid var(--line);
-border-radius:20px;padding:20px}
+
+#auth{
+ width:min(430px,100%);
+ margin:0 auto;
+ padding:35px 22px;
+}
+.logo{
+ text-align:center;
+ font-size:35px;
+ font-weight:950;
+ letter-spacing:6px;
+ color:var(--gold);
+ margin:45px 0 8px;
+}
+.subtitle{
+ text-align:center;
+ color:var(--muted);
+ margin-bottom:28px;
+}
+.panel{
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:22px;
+}
 h2{color:var(--gold)}
 .field,.search{
-width:100%;padding:14px;margin:7px 0;background:var(--bg);
-border:1px solid var(--line);border-radius:12px;
-color:var(--text);outline:none
+ width:100%;
+ padding:14px;
+ margin:7px 0;
+ background:var(--bg);
+ border:1px solid var(--line);
+ border-radius:12px;
+ color:var(--text);
+ outline:none;
 }
+.field:focus,.search:focus{border-color:var(--gold)}
 .btn{
-width:100%;padding:14px;border:0;border-radius:12px;
-background:var(--gold);color:#21160e;font-weight:800;margin-top:10px
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:12px;
+ background:var(--gold);
+ color:#21160e;
+ font-weight:850;
+ margin-top:10px;
 }
-.btn.secondary{background:var(--panel2);color:var(--text)}
+.btn.secondary{
+ background:var(--panel2);
+ color:var(--text);
+}
 .muted{color:var(--muted);font-size:13px}
-#status{min-height:22px;text-align:center;color:var(--gold);
-font-size:13px;margin-top:12px;overflow-wrap:anywhere}
+#status{
+ min-height:24px;
+ text-align:center;
+ color:var(--gold);
+ font-size:13px;
+ margin-top:12px;
+ overflow-wrap:anywhere;
+}
+.authSwitch{
+ text-align:center;
+ margin-top:17px;
+ color:var(--muted);
+ font-size:14px;
+}
+.link{
+ color:var(--gold);
+ cursor:pointer;
+ text-decoration:underline;
+}
+
 #app{
-height:100dvh;max-width:1100px;margin:auto;display:flex;
-flex-direction:column;background:color-mix(in srgb,var(--bg) 88%,transparent)
+ height:100dvh;
+ max-width:1100px;
+ margin:auto;
+ display:flex;
+ flex-direction:column;
 }
 .topbar{
-height:65px;display:flex;align-items:center;
-justify-content:space-between;padding:0 16px;
-border-bottom:1px solid var(--line);background:var(--panel);
-flex-shrink:0
+ height:64px;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:0 17px;
+ border-bottom:1px solid var(--line);
+ background:var(--panel);
+ flex-shrink:0;
 }
-.brand{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:20px}
-.userline{font-size:12px;color:var(--muted)}
-.layout{display:flex;flex:1;min-height:0}
+.brand{
+ font-weight:950;
+ letter-spacing:2px;
+ color:var(--gold);
+ font-size:21px;
+}
+.userline{
+ font-size:12px;
+ color:var(--muted);
+}
+.topActions{display:flex;gap:8px}
+.iconbtn{
+ background:var(--panel2);
+ color:var(--gold);
+ border:1px solid var(--line);
+ border-radius:10px;
+ padding:9px 12px;
+}
+.layout{
+ display:flex;
+ flex:1;
+ min-height:0;
+}
 .sidebar{
-width:350px;flex-shrink:0;border-right:1px solid var(--line);
-display:flex;flex-direction:column;min-height:0
+ width:350px;
+ flex-shrink:0;
+ border-right:1px solid var(--line);
+ display:flex;
+ flex-direction:column;
+ min-height:0;
 }
 .sidehead{padding:16px}
 .sidehead h2{margin:0 0 12px}
-.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs{
+ display:flex;
+ gap:8px;
+ margin-top:10px;
+}
 .tabs button{
-flex:1;border:0;border-radius:10px;padding:10px;
-background:var(--panel2);color:var(--text)
+ flex:1;
+ border:0;
+ border-radius:10px;
+ padding:10px;
+ background:var(--panel2);
+ color:var(--text);
 }
-.tabs button.active{background:var(--gold);color:#21160e;font-weight:800}
-#chatList{overflow:auto;flex:1}
+.tabs button.active{
+ background:var(--gold);
+ color:#21160e;
+ font-weight:850;
+}
+#chatList,#searchResults{
+ overflow:auto;
+ flex:1;
+}
 .chatrow,.result{
-display:flex;align-items:center;gap:12px;padding:13px 15px;
-border-bottom:1px solid var(--line);cursor:pointer
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:13px 15px;
+ border-bottom:1px solid var(--line);
+ cursor:pointer;
 }
-.chatrow.selected,.chatrow:active{background:var(--panel2)}
+.chatrow.selected,.chatrow:active{
+ background:var(--panel2);
+}
 .avatar{
-width:44px;height:44px;border-radius:50%;background:#61452d;
-display:flex;align-items:center;justify-content:center;
-color:#f5d69e;font-weight:900;flex-shrink:0
+ width:44px;
+ height:44px;
+ border-radius:50%;
+ background:#61452d;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#f5d69e;
+ font-weight:900;
+ flex-shrink:0;
 }
 .chatmeta{min-width:0;flex:1}
-.chatname{font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.preview{font-size:12px;color:var(--muted);margin-top:5px;
-white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatname{
+ font-weight:750;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
+.preview{
+ font-size:12px;
+ color:var(--muted);
+ margin-top:5px;
+ white-space:nowrap;
+ overflow:hidden;
+ text-overflow:ellipsis;
+}
 .chatdate{font-size:10px;color:var(--muted)}
-.mainchat{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
-.empty{margin:auto;text-align:center;color:var(--muted);padding:25px}
+.mainchat{
+ flex:1;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ min-height:0;
+}
+.empty{
+ margin:auto;
+ text-align:center;
+ color:var(--muted);
+ padding:25px;
+}
 .chathead{
-height:65px;border-bottom:1px solid var(--line);
-display:flex;align-items:center;gap:12px;padding:10px 16px;flex-shrink:0
+ min-height:65px;
+ border-bottom:1px solid var(--line);
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:10px 16px;
+ flex-shrink:0;
 }
 #messages{
-flex:1;overflow:auto;padding:18px 14px;
-display:flex;flex-direction:column;gap:9px
+ flex:1;
+ overflow:auto;
+ padding:18px 14px;
+ display:flex;
+ flex-direction:column;
+ gap:9px;
 }
 .bubble{
-max-width:82%;padding:11px 13px;border-radius:16px;
-background:var(--bubble);align-self:flex-start;
-overflow-wrap:anywhere;white-space:pre-wrap
+ max-width:82%;
+ padding:11px 13px;
+ border-radius:16px;
+ background:var(--bubble);
+ align-self:flex-start;
+ overflow-wrap:anywhere;
+ white-space:pre-wrap;
 }
-.bubble.mine{align-self:flex-end;background:var(--mine);color:#fff3df}
-.msgtime{text-align:right;font-size:10px;opacity:.65;margin-top:5px}
-.composer{display:flex;gap:9px;padding:12px;border-top:1px solid var(--line)}
+.bubble.mine{
+ align-self:flex-end;
+ background:var(--mine);
+ color:#fff3df;
+}
+.msgtime{
+ text-align:right;
+ font-size:10px;
+ opacity:.65;
+ margin-top:5px;
+}
+.composer{
+ display:flex;
+ gap:9px;
+ padding:12px;
+ border-top:1px solid var(--line);
+}
 .composer input{
-flex:1;min-width:0;padding:13px;background:var(--panel2);
-border:1px solid var(--line);border-radius:24px;color:var(--text);outline:none
+ flex:1;
+ min-width:0;
+ padding:13px;
+ background:var(--panel2);
+ border:1px solid var(--line);
+ border-radius:24px;
+ color:var(--text);
+ outline:none;
 }
 .send{
-width:48px;height:48px;border:0;border-radius:50%;
-background:var(--gold);color:#21160e;font-weight:900
+ width:48px;
+ height:48px;
+ border:0;
+ border-radius:50%;
+ background:var(--gold);
+ color:#21160e;
+ font-weight:900;
 }
-#results{max-height:35vh;overflow:auto}
 .result button,.smallbtn{
-background:transparent;color:var(--gold);
-border:1px solid var(--line);border-radius:9px;padding:8px 10px
+ background:transparent;
+ color:var(--gold);
+ border:1px solid var(--line);
+ border-radius:9px;
+ padding:8px 10px;
 }
-.result button{background:var(--gold);color:#21160e}
+.result button{
+ background:var(--gold);
+ color:#21160e;
+}
 #settingsShade{
-position:fixed;inset:0;background:#0009;z-index:20;
-display:flex;align-items:center;justify-content:center;padding:16px
+ position:fixed;
+ inset:0;
+ background:#0009;
+ z-index:20;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:16px;
 }
 .settings{
-width:min(480px,100%);max-height:90dvh;overflow:auto;
-background:var(--panel);border:1px solid var(--line);
-border-radius:20px;padding:20px
+ width:min(480px,100%);
+ max-height:90dvh;
+ overflow:auto;
+ background:var(--panel);
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:20px;
 }
-.settingsHead{display:flex;justify-content:space-between;align-items:center}
-.settingGroup{padding:14px 0;border-bottom:1px solid var(--line)}
-.settingLabel{font-weight:800;margin-bottom:10px;color:var(--gold)}
+.settingsHead{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.settingGroup{
+ padding:14px 0;
+ border-bottom:1px solid var(--line);
+}
+.settingLabel{
+ font-weight:800;
+ margin-bottom:10px;
+ color:var(--gold);
+}
 .choiceRow{display:flex;gap:8px;flex-wrap:wrap}
 .choice{
-border:1px solid var(--line);border-radius:10px;padding:10px;
-background:var(--panel2);color:var(--text)
+ border:1px solid var(--line);
+ border-radius:10px;
+ padding:10px;
+ background:var(--panel2);
+ color:var(--text);
 }
-.choice.active{background:var(--gold);color:#21160e}
-.wallGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.wall{height:58px;border:2px solid var(--line);border-radius:10px}
-.wall.active{border-color:var(--gold);outline:2px solid var(--gold)}
-.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:8px}
+.choice.active{
+ background:var(--gold);
+ color:#21160e;
+}
+.note{
+ font-size:12px;
+ color:var(--muted);
+ line-height:1.45;
+ margin-top:8px;
+}
+#toast{
+ position:fixed;
+ bottom:20px;
+ left:50%;
+ transform:translateX(-50%);
+ background:var(--panel);
+ border:1px solid var(--line);
+ color:var(--gold);
+ border-radius:12px;
+ padding:12px 18px;
+ z-index:50;
+ display:none;
+ max-width:90%;
+ text-align:center;
+}
 @media(max-width:650px){
-.sidebar{width:100%;border:0}
-.mainchat{display:none}
-#app.chat-open .sidebar{display:none}
-#app.chat-open .mainchat{display:flex}
-.topbar{height:58px}
+ .sidebar{width:100%;border:0}
+ .mainchat{display:none}
+ #app.chat-open .sidebar{display:none}
+ #app.chat-open .mainchat{display:flex}
+ .topbar{height:58px}
+ .backbtn{display:block!important}
 }
+.backbtn{display:none}
 </style>
 </head>
+
 <body>
+
+<!-- ЭКРАН ВХОДА -->
+<section id="auth">
+ <div class="logo">WINTEROS</div>
+ <div class="subtitle">❄ Твоё уютное зимнее пространство ❄</div>
+
+ <div class="panel">
+  <h2 id="authTitle">С возвращением!</h2>
+
+  <div id="registerFields" class="hidden">
+   <input id="username" class="field" placeholder="Username (например, winter_user)" autocomplete="username">
+  </div>
+
+  <input id="email" class="field" type="email" placeholder="Email" autocomplete="email">
+  <input id="password" class="field" type="password" placeholder="Пароль" autocomplete="current-password">
+
+  <button class="btn" id="loginBtn">Войти</button>
+  <button class="btn secondary hidden" id="registerBtn">Создать аккаунт</button>
+
+  <div class="authSwitch">
+   <span id="switchText">Нет аккаунта?</span>
+   <span class="link" id="switchAuth">Зарегистрироваться</span>
+  </div>
+
+  <div id="status"></div>
+ </div>
+</section>
+
+<!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+<section id="app" class="hidden">
+
+ <header class="topbar">
+  <div>
+   <div class="brand">❄ WINTEROS</div>
+   <div class="userline" id="myUsername"></div>
+  </div>
+  <div class="topActions">
+   <button class="iconbtn" id="settingsBtn">⚙</button>
+  </div>
+ </header>
+
+ <div class="layout">
+
+  <aside class="sidebar">
+   <div class="sidehead">
+    <h2>Сообщения</h2>
+
+    <input id="searchInput" class="search" placeholder="Поиск пользователей...">
+
+    <div class="tabs">
+     <button class="active" id="chatsTab">Чаты</button>
+     <button id="usersTab">Люди</button>
+    </div>
+   </div>
+
+   <div id="chatList"></div>
+   <div id="searchResults" class="hidden"></div>
+  </aside>
+
+  <main class="mainchat">
+   <div id="emptyChat" class="empty">
+    <div style="font-size:48px">❄️</div>
+    <h2>WINTERCHAT</h2>
+    Выбери чат или найди нового собеседника
+   </div>
+
+   <div id="chatWindow" class="hidden" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="chathead">
+     <button class="iconbtn backbtn" id="backBtn">←</button>
+     <div class="avatar" id="chatAvatar">W</div>
+     <div class="chatmeta">
+      <div class="chatname" id="chatName">Чат</div>
+      <div class="preview" id="chatUsername"></div>
+     </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div class="composer">
+     <input id="messageInput" placeholder="Написать сообщение..." maxlength="4000">
+     <button class="send" id="sendBtn">➤</button>
+    </div>
+   </div>
+  </main>
+
+ </div>
+</section>
+
+<!-- НАСТРОЙКИ -->
+<div id="settingsShade" class="hidden">
+ <div class="settings">
+  <div class="settingsHead">
+   <h2>Настройки</h2>
+   <button class="iconbtn" id="closeSettings">✕</button>
+  </div>
+
+  <div class="settingGroup">
+   <div class="settingLabel">Оформление</div>
+   <div class="choiceRow">
+    <button class="choice active" id="darkTheme">🌙 Тёмная</button>
+    <button class="choice" id="lightTheme">☀️ Светлая</button>
+   </div>
+  </div>
+
+  <div class="settingGroup">
+   <div class="settingLabel">Аккаунт</div>
+   <div class="muted" id="settingsEmail"></div>
+   <button class="btn secondary" id="logoutBtn">Выйти из аккаунта</button>
+  </div>
+
+  <div class="note">WINTEROS · Cozy Christmas Edition</div>
+ </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* =====================================
+   SUPABASE CONFIG
+===================================== */
+
+const SUPABASE_URL = "https://ijhrjaohahssivpginfr.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LKSTHUwWNq6OiphDyD7AEw_ZERD7P0J";
+
+const $ = id => document.getElementById(id);
+
+let db = null;
+let currentUser = null;
+let currentProfile = null;
+let currentChat = null;
+let currentChatUser = null;
+let chatCache = [];
+let authMode = "login";
+let busy = false;
+
+/* =====================================
+   HELPERS
+===================================== */
+
+function status(message){
+ $("status").textContent = message || "";
+}
+
+function toast(message){
+ const el = $("toast");
+ el.textContent = message;
+ el.style.display = "block";
+ clearTimeout(toast.timer);
+ toast.timer = setTimeout(()=>el.style.display="none",3000);
+}
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[c]);
+}
+
+function initials(name){
+ return String(name || "?").trim().charAt(0).toUpperCase();
+}
+
+function formatTime(value){
+ if(!value)return "";
+ return new Date(value).toLocaleTimeString("ru-RU",{
+  hour:"2-digit",
+  minute:"2-digit"
+ });
+}
+
+function showAuth(){
+ $("auth").classList.remove("hidden");
+ $("app").classList.add("hidden");
+}
+
+function showApp(){
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+}
+
+function setBusy(value){
+ busy=value;
+ $("loginBtn").disabled=value;
+ $("registerBtn").disabled=value;
+ $("sendBtn").disabled=value;
+}
+
+/* =====================================
+   AUTH MODE
+===================================== */
+
+function setAuthMode(mode){
+ authMode=mode;
+ status("");
+
+ const registering=mode==="register";
+
+ $("authTitle").textContent=registering?"Создать аккаунт":"С возвращением!";
+ $("registerFields").classList.toggle("hidden",!registering);
+ $("loginBtn").classList.toggle("hidden",registering);
+ $("registerBtn").classList.toggle("hidden",!registering);
+
+ $("switchText").textContent=registering?"Уже есть аккаунт?":"Нет аккаунта?";
+ $("switchAuth").textContent=registering?"Войти":"Зарегистрироваться";
+ $("password").autocomplete=registering?"new-password":"current-password";
+}
+
+$("switchAuth").onclick=()=>{
+ setAuthMode(authMode==="login"?"register":"login");
+};
+
+$("loginBtn").onclick=login;
+$("registerBtn").onclick=register;
+
+async function login(){
+ if(busy)return;
+
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!email||!password){
+  status("Введи email и пароль.");
+  return;
+ }
+
+ if(!db){
+  status("Supabase не загрузился. Проверь интернет и обнови страницу.");
+  return;
+ }
+
+ try{
+  setBusy(true);
+  status("Подключаемся...");
+
+  const {data,error}=await db.auth.signInWithPassword({
+   email,
+   password
+  });
+
+  if(error)throw error;
+
+  currentUser=data.user;
+  await startApp();
+
+ }catch(error){
+  status("Ошибка входа: "+error.message);
+ }finally{
+  setBusy(false);
+ }
+}
+
+async function register(){
+ if(busy)return;
+
+ const username=$("username").value.trim().replace(/^@/,"").toLowerCase();
+ const email=$("email").value.trim();
+ const password=$("password").value;
+
+ if(!username||!email||!password){
+  status("Заполни все поля.");
+  return;
+ }
+
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){
+  status("Username: 3–24 символа, латиница, цифры и _.");
+  return;
+ }
+
+ if(password.length<6){
+  status("Пароль должен содержать минимум 6 символов.");
+  return;
+ }
+
+ if(!db){
+  status("Supabase не загрузился. Проверь интернет.");
+  return;
+ }
+
+ try{
+  setBusy(true);
+  status("Создаём аккаунт...");
+
+  const {data,error}=await db.auth.signUp({
+   email,
+   password,
+   options:{
+    data:{
+     username,
+     display_name:username
+    }
+   }
+  });
+
+  if(error)throw error;
+
+  if(data.session){
+   currentUser=data.user;
+   await startApp();
+  }else{
+   status("Аккаунт создан. Теперь попробуй войти.");
+   setAuthMode("login");
+  }
+
+ }catch(error){
+  status("Ошибка регистрации: "+error.message);
+ }finally{
+  setBusy(false);
+ }
+}
+
+/* =====================================
+   START APPLICATION
+===================================== */
+
+async function startApp(){
+ if(!currentUser)return;
+
+ showApp();
+
+ $("myUsername").textContent="Загрузка профиля...";
+ $("settingsEmail").textContent=currentUser.email || "";
+
+ try{
+  await loadProfile();
+
+  $("myUsername").textContent="@"+(currentProfile.username || "user");
+
+  await loadChats();
+
+ }catch(error){
+  toast("Ошибка загрузки: "+error.message);
+ }
+}
+
+async function loadProfile(){
+ const {data,error}=await db
+  .from("profiles")
+  .select("id,username,display_name")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error)throw error;
+
+ if(!data){
+  throw new Error("Профиль не найден. Проверь создание профиля в Supabase.");
+ }
+
+ currentProfile=data;
+}
+
+/* =====================================
+   LOAD CHATS
+===================================== */
+
+async function loadChats(){
+ $("chatList").innerHTML=
+  '<div class="empty">Загружаем чаты...</div>';
+
+ const {data:members,error:memberError}=await db
+  .from("conversation_members")
+  .select("conversation_id,user_id")
+  .eq("user_id",currentUser.id);
+
+ if(memberError)throw memberError;
+
+ if(!members || members.length===0){
+  chatCache=[];
+  $("chatList").innerHTML=
+   '<div class="empty">Пока нет чатов.<br><br>Найди собеседника во вкладке «Люди».</div>';
+  return;
+ }
+
+ const ids=[...new Set(members.map(m=>m.conversation_id))];
+
+ const {data:conversations,error:conversationError}=await db
+  .from("conversations")
+  .select("id,created_at")
+  .in("id",ids);
+
+ if(conversationError)throw conversationError;
+
+ const {data:allMembers,error:allMembersError}=await db
+  .from("conversation_members")
+  .select("conversation_id,user_id")
+  .in("conversation_id",ids);
+
+ if(allMembersError)throw allMembersError;
+
+ const otherIds=[...new Set(
+  allMembers
+   .filter(m=>m.user_id!==currentUser.id)
+   .map(m=>m.user_id)
+ )];
+
+ let profiles=[];
+
+ if(otherIds.length){
+  const {data,error}=await db
+   .from("profiles")
+   .select("id,username,display_name")
+   .in("id",otherIds);
+
+  if(error)throw error;
+  profiles=data || [];
+ }
+
+ const {data:latestMessages,error:messageError}=await db
+  .from("messages")
+  .select("conversation_id,content,created_at")
+  .in("conversation_id",ids)
+  .order("created_at",{ascending:false});
+
+ if(messageError)throw messageError;
+
+ chatCache=(conversations || []).map(conversation=>{
+  const member=allMembers.find(m=>
+   m.conversation_id===conversation.id &&
+   m.user_id!==currentUser.id
+  );
+
+  const profile=profiles.find(p=>p.id===member?.user_id);
+  const last=latestMessages?.find(m=>
+   m.conversation_id===conversation.id
+  );
+
+  return {
+   id:conversation.id,
+   user:profile || {
+    id:member?.user_id,
+    username:"Пользователь",
+    display_name:"Пользователь"
+   },
+   last:last?.content || "Начните общение",
+   time:last?.created_at || conversation.created_at
+  };
+ });
+
+ chatCache.sort((a,b)=>
+  new Date(b.time)-new Date(a.time)
+ );
+
+ renderChats();
+}
+
+function renderChats(){
+ const list=$("chatList");
+
+ if(!chatCache.length){
+  list.innerHTML='<div class="empty">Здесь пока пусто ❄️</div>';
+  return;
+ }
+
+ list.innerHTML="";
+
+ chatCache.forEach(chat=>{
+  const row=document.createElement("div");
+  row.className="chatrow"+(currentChat===chat.id?" selected":"");
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=initials(chat.user.display_name || chat.user.username);
+
+  const meta=document.createElement("div");
+  meta.className="chatmeta";
+
+  const name=document.createElement("div");
+  name.className="chatname";
+  name.textContent=chat.user.display_name || chat.user.username;
+
+  const preview=document.createElement("div");
+  preview.className="preview";
+  preview.textContent=chat.last;
+
+  meta.append(name,preview);
+
+  const date=document.createElement("div");
+  date.className="chatdate";
+  date.textContent=formatTime(chat.time);
+
+  row.append(avatar,meta,date);
+
+  row.onclick=()=>openChat(chat.id,chat.user);
+
+  list.append(row);
+ });
+}
+
+/* =====================================
+   SEARCH USERS
+===================================== */
+
+$("searchInput").addEventListener("input",()=>{
+ const value=$("searchInput").value.trim();
+
+ if(value.length>=2){
+  searchUsers(value);
+ }else{
+  $("searchResults").innerHTML="";
+ }
+});
+
+$("chatsTab").onclick=()=>{
+ $("chatsTab").classList.add("active");
+ $("usersTab").classList.remove("active");
+ $("chatList").classList.remove("hidden");
+ $("searchResults").classList.add("hidden");
+};
+
+$("usersTab").onclick=()=>{
+ $("usersTab").classList.add("active");
+ $("chatsTab").classList.remove("active");
+ $("chatList").classList.add("hidden");
+ $("searchResults").classList.remove("hidden");
+ $("searchInput").focus();
+};
+
+async function searchUsers(value){
+ $("usersTab").click();
+
+ $("searchResults").innerHTML=
+  '<div class="empty">Ищем пользователей...</div>';
+
+ try{
+  const safe=value.replace(/[%_,]/g,"");
+
+  const {data,error}=await db
+   .from("profiles")
+   .select("id,username,display_name")
+   .or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%")
+   .neq("id",currentUser.id)
+   .limit(30);
+
+  if(error)throw error;
+
+  const results=$("searchResults");
+  results.innerHTML="";
+
+  if(!data || !data.length){
+   results.innerHTML='<div class="empty">Никого не нашли.</div>';
+   return;
+  }
+
+  data.forEach(profile=>{
+   const row=document.createElement("div");
+   row.className="result";
+
+   const avatar=document.createElement("div");
+   avatar.className="avatar";
+   avatar.textContent=initials(profile.display_name || profile.username);
+
+   const meta=document.createElement("div");
+   meta.className="chatmeta";
+
+   const name=document.createElement("div");
+   name.className="chatname";
+   name.textContent=profile.display_name || profile.username;
+
+   const username=document.createElement("div");
+   username.className="preview";
+   username.textContent="@"+profile.username;
+
+   meta.append(name,username);
+
+   const button=document.createElement("button");
+   button.textContent="Написать";
+   button.onclick=()=>createChat(profile);
+
+   row.append(avatar,meta,button);
+   results.append(row);
+  });
+
+ }catch(error){
+  $("searchResults").innerHTML=
+   '<div class="empty">Ошибка поиска: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+/* =====================================
+   CREATE DIRECT CHAT
+===================================== */
+
+async function createChat(profile){
+ try{
+  toast("Открываем диалог...");
+
+  const {data,error}=await db.rpc("create_direct_conversation",{
+   target_user:profile.id
+  });
+
+  if(error)throw error;
+
+  let conversationId=data;
+
+  if(Array.isArray(data)){
+   conversationId=data[0]?.id || data[0]?.conversation_id;
+  }
+
+  if(data && typeof data==="object" && !Array.isArray(data)){
+   conversationId=data.id || data.conversation_id;
+  }
+
+  if(!conversationId){
+   throw new Error("Сервер не вернул ID диалога.");
+  }
+
+  currentChat=conversationId;
+  await loadChats();
+  await openChat(conversationId,profile);
+
+ }catch(error){
+  toast("Не удалось создать чат: "+error.message);
+ }
+}
+
+/* =====================================
+   OPEN CHAT
+===================================== */
+
+async function openChat(chatId,profile){
+ currentChat=chatId;
+ currentChatUser=profile;
+
+ $("emptyChat").classList.add("hidden");
+ $("chatWindow").classList.remove("hidden");
+
+ $("chatName").textContent=
+  profile.display_name || profile.username || "Пользователь";
+
+ $("chatUsername").textContent=
+  profile.username ? "@"+profile.username : "";
+
+ $("chatAvatar").textContent=
+  initials(profile.display_name || profile.username);
+
+ $("app").classList.add("chat-open");
+
+ $("messages").innerHTML=
+  '<div class="empty">Загружаем сообщения...</div>';
+
+ renderChats();
+
+ try{
+  await loadMessages();
+ }catch(error){
+  $("messages").innerHTML=
+   '<div class="empty">Ошибка загрузки сообщений: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+$("backBtn").onclick=()=>{
+ $("app").classList.remove("chat-open");
+};
+
+async function loadMessages(){
+ if(!currentChat)return;
+
+ const {data,error}=await db
+  .from("messages")
+  .select("id,conversation_id,sender_id,content,created_at")
+  .eq("conversation_id",currentChat)
+  .order("created_at",{ascending:true})
+  .limit(300);
+
+ if(error)throw error;
+
+ renderMessages(data || []);
+}
+
+function renderMessages(messages){
+ const box=$("messages");
+ box.innerHTML="";
+
+ if(!messages.length){
+  box.innerHTML=
+   '<div class="empty">Это начало вашей истории ✨</div>';
+  return;
+ }
+
+ messages.forEach(message=>{
+  const bubble=document.createElement("div");
+  bubble.className="bubble"+
+   (message.sender_id===currentUser.id?" mine":"");
+
+  const content=document.createElement("div");
+  content.textContent=message.content;
+
+  const time=document.createElement("div");
+  time.className="msgtime";
+  time.textContent=formatTime(message.created_at);
+
+  bubble.append(content,time);
+  box.append(bubble);
+ });
+
+ box.scrollTop=box.scrollHeight;
+}
+
+/* =====================================
+   SEND MESSAGE
+===================================== */
+
+$("sendBtn").onclick=sendMessage;
+
+$("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter" && !event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+});
+
+async function sendMessage(){
+ if(busy)return;
+
+ const input=$("messageInput");
+ const content=input.value.trim();
+
+ if(!content || !currentChat)return;
+
+ try{
+  busy=true;
+  $("sendBtn").disabled=true;
+
+  const {error}=await db
+   .from("messages")
+   .insert({
+    conversation_id:currentChat,
+    sender_id:currentUser.id,
+    content
+   });
+
+  if(error)throw error;
+
+  input.value="";
+
+  await loadMessages();
+  await loadChats();
+
+ }catch(error){
+  toast("Ошибка отправки: "+error.message);
+ }finally{
+  busy=false;
+  $("sendBtn").disabled=false;
+  input.focus();
+ }
+}
+
+/* =====================================
+   SETTINGS
+===================================== */
+
+$("settingsBtn").onclick=()=>{
+ $("settingsShade").classList.remove("hidden");
+};
+
+$("closeSettings").onclick=()=>{
+ $("settingsShade").classList.add("hidden");
+};
+
+$("settingsShade").onclick=event=>{
+ if(event.target===$("settingsShade")){
+  $("settingsShade").classList.add("hidden");
+ }
+};
+
+function setTheme(theme){
+ document.body.classList.toggle("light",theme==="light");
+
+ $("darkTheme").classList.toggle("active",theme==="dark");
+ $("lightTheme").classList.toggle("active",theme==="light");
+
+ try{
+  localStorage.setItem("winteros-theme",theme);
+ }catch(e){}
+}
+
+$("darkTheme").onclick=()=>setTheme("dark");
+$("lightTheme").onclick=()=>setTheme("light");
+
+try{
+ setTheme(localStorage.getItem("winteros-theme") || "dark");
+}catch(e){
+ setTheme("dark");
+}
+
+$("logoutBtn").onclick=async()=>{
+ try{
+  await db.auth.signOut();
+  currentUser=null;
+  currentProfile=null;
+  currentChat=null;
+  $("settingsShade").classList.add("hidden");
+  $("app").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+  $("password").value="";
+  status("Ты вышел из аккаунта.");
+ }catch(error){
+  toast("Ошибка выхода: "+error.message);
+ }
+};
+
+/* =====================================
+   INITIALIZATION
+===================================== */
+
+async function initialize(){
+ try{
+  if(!window.supabase || !window.supabase.createClient){
+   status("Не удалось загрузить Supabase. Проверь интернет или блокировщик.");
+   return;
+  }
+
+  db=window.supabase.createClient(
+   SUPABASE_URL,
+   SUPABASE_KEY,
+   {
+    auth:{
+     persistSession:true,
+     autoRefreshToken:true,
+     detectSessionInUrl:true,
+     storageKey:"winteros-auth"
+    }
+   }
+  );
+
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
+  if(data.session){
+   currentUser=data.session.user;
+   await startApp();
+  }else{
+   showAuth();
+  }
+
+  db.auth.onAuthStateChange((event,session)=>{
+   if(event==="SIGNED_OUT"){
+    currentUser=null;
+    showAuth();
+   }
+  });
+
+ }catch(error){
+  showAuth();
+  status("Ошибка запуска: "+error.message);
+  console.error(error);
+ }
+}
+
+initialize();
+
+</script>
+</body>
+</html>
